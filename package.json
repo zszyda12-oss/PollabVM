@@ -1,0 +1,24 @@
+{
+  "name": "pollabvm",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k \"npm:server\" \"npm:vite\"",
+    "server": "node server.mjs",
+    "vite": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "start": "node server.mjs",
+    "qemu:start": "bash qemu/start.sh"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "vite": "^6.0.5"
+  }
+}
