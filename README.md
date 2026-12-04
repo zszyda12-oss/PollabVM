@@ -1,38 +1,39 @@
 # PollabVM
 
-Wspólny, publiczny pulpit demonstracyjny z kolejką sterowania i czatem na żywo. Interfejs jest po polsku, działa w przeglądarce i może być uruchomiony lokalnie lub wdrożony na serwerze z Dockerem.
+Publiczny panel PollabVM z kolejką, czatem i prawdziwym ekranem QEMU/noVNC. Użytkownicy mogą zgłaszać własne maszyny, ale nie mogą automatycznie wysyłać ani uruchamiać obrazów na serwerze.
 
-> **Ważne:** To celowo bezpieczna symulacja pulpitu, a nie prawdziwa maszyna wirtualna. Nie uruchamia systemu gościa, poleceń, plików ani dowolnych programów. Dołączone środowisko jest współdzielone przez klientów podłączonych do tej samej instancji serwera. Stan czatu i pulpitu przechowywany jest w pamięci i znika po restarcie.
+## Co jest implementowane
 
-## Uruchomienie lokalne
+- interfejs React/Vite,
+- czat i kolejka przez WebSocket,
+- panel noVNC osadzony jako iframe,
+- formularz zgłoszeń maszyn,
+- lista zatwierdzonych zgłoszeń,
+- kontener Docker z QEMU i noVNC,
+- ręczny proces zatwierdzania własnych maszyn.
 
-Wymagany Node.js 20 lub nowszy.
+## Rzeczywiste uruchomienie QEMU
+
+Włóż obraz do wolumenu Docker `pollabvm-images` pod nazwą `disk.qcow2`, albo przekaż własną ścieżkę przez `QEMU_IMAGE`.
 
 ```bash
-npm install
-npm run dev
-```
-
-Otwórz adres Vite pokazany w terminalu (domyślnie `http://localhost:5173`). Serwer WebSocket i czatu uruchamia się razem z Vite.
-
-## Uruchomienie kontenera
-
-```bash
+mkdir -p images
 docker compose up --build -d
 ```
 
-Aplikacja będzie dostępna na porcie `3001` hosta. Sprawdzenie stanu: `http://localhost:3001/health`.
+Aplikacja powinna być udostępniona przez reverse proxy z HTTPS. noVNC działa na porcie `6080`. Nie wystawiaj QEMU/VNC bezpośrednio do Internetu.
 
-## Wdrożenie publiczne
+## Zatwierdzanie zgłoszeń
 
-Uruchom Docker Compose na serwerze dostępnym z Internetu i skieruj domenę przez reverse proxy (np. Caddy lub Nginx) na port `3001`. Włącz HTTPS/WSS, ustaw limity/monitoring po stronie hostingu i nie wystawiaj bezpośrednio portu serwera za reverse proxy. Serwer udostępnia endpoint `/health`.
+Zgłoszenia są zapisane w `data/submissions.json` oraz wolumenie `pollabvm-data`. Administrator może ręcznie zmienić `status` wpisu na `approved` i przygotować osobną stronę URL do tej maszyny.
 
-Aplikacja nie ma logowania ani trwałego magazynu danych. Każdy, kto zna publiczny adres, może wejść, pisać na czacie i dołączyć do kolejki. Pamięć serwera oznacza, że kolejka, czat i symulowany pulpit są wspólne tylko w obrębie jednej instancji.
+Zgłoszenie zawiera tylko nazwę, opis i publiczny adres. Nie pobiera obrazów ani nie uruchamia niczego automatycznie.
 
-## Funkcje
+## Bezpieczeństwo
 
-- współdzielony ekran demonstracyjny i podstawowe aplikacje symulacyjne,
-- jedna kolejka; tylko pierwsza osoba może sterować,
-- czat na żywo z ograniczoną długością wiadomości i prostym limitem wysyłania,
-- licznik osób online, edycja nazwy i automatyczne ponowne połączenie,
-- responsywny interfejs oraz Docker Compose.
+- korzystaj z gościa VM bez praw do hosta,
+- nie udostępniaj terminala ani SSH hosta,
+- używaj własnego obrazu i regularnie aktualizuj system gościa,
+- używaj reverse proxy i ograniczania liczby żądań,
+- dla publicznej instancji warto dodać uwierzytelnianie i firewall,
+- osadzanie noVNC działa najlepiej przez tę samą domenę i HTTPS.

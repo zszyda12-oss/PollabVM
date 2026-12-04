@@ -3,6 +3,19 @@ services:
     build: .
     ports:
       - "3001:3001"
+      - "6080:6080"
     environment:
       PORT: 3001
+      NOVNC_URL: /novnc/vnc.html
+    volumes:
+      - pollabvm-data:/app/data
+      - pollabvm-images:/app/images
+    devices:
+      - /dev/kvm:/dev/kvm
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  pollabvm-data:
+  pollabvm-images:
